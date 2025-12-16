@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Contenido TSM PLUS (Autónomo)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Iconos de Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Fondo oscuro (Streaming Look) */
+            color: #c9d1d9;
+        }
+
+        /* Definición de la paleta de colores de TSM+ (Azul y Naranja) */
+        .primary-accent {
+            background-color: #58a6ff; /* Azul vibrante */
+        }
+        .secondary-accent {
+            color: #ff9658; /* Naranja para resaltar */
+        }
+        
+        /* Estilo para el botón de acción principal */
+        .primary-btn {
+            background-color: #ff9658; /* Naranja */
+            color: #0d1117;
+            font-weight: 700;
+            box-shadow: 0 4px 15px -5px rgba(255, 150, 88, 0.7);
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+        .primary-btn:hover {
+            background-color: #ffa873;
+            box-shadow: 0 4px 20px -5px rgba(255, 150, 88, 0.9);
+        }
+
+        /* Estilo para convertir texto de entrada a MAYÚSCULAS */
+        input.uppercase-input, textarea.uppercase-input {
+            text-transform: uppercase;
+        }
+        
+        /* Efecto de borde en las tarjetas (solo en la imagen) */
+        .content-card-image-focus {
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+        .content-card-base:hover .content-card-image-focus {
+            border-color: #58a6ff; /* Borde azul al hacer hover en la imagen */
+        }
+
+        /* Ajuste CRUCIAL PARA MODAL: */
+        .details-modal-content {
+            max-height: 95vh; 
+            max-width: 900px;
+            overflow-y: auto; /* Permite el scroll interno */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 min-h-screen">
+
+    <div id="app" class="max-w-6xl mx-auto">
+        
+        <!-- Encabezado de la Aplicación -->
+        <header class="text-center mb-10 p-4 border-b border-gray-700">
+            <!-- Contenedor flex para centrar el logo y el título -->
+            <div class="flex items-center justify-center mb-4">
+                
+                <!-- Placeholder de Logo TSM+ -->
+                <img id="logo-header" 
+                     src="https://placehold.co/100x100/ff9658/0d1117?text=TSM%20Logo" 
+                     alt="Logo TSM" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/100x100/1f2937/d1d5db?text=TSM';"
+                     class="h-24 w-24 object-contain rounded-xl mr-6 hidden sm:block shadow-lg border-2 border-[#ff9658]">
+                
+                <div>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-1">
+                        <span class="text-[#ff9658]">TELE SISTEMA</span> MEXICANO
+                    </h1>
+                    <!-- Subtítulo Actualizado -->
+                    <p class="text-lg text-gray-400">La aplicación más grande del contenido hispano TSM+</p>
+                </div>
+            </div>
+             
+            <!-- Mensaje de Estado del Almacenamiento Local (Ahora con ID para JS) -->
+            <div id="storage-status" class="mt-2 text-xs text-gray-500 bg-gray-900 p-2 rounded-lg inline-block">
+                <i data-lucide="hard-drive" class="w-4 h-4 inline-block align-text-bottom text-green-400"></i> Almacenamiento Local (Tus datos se guardan en este dispositivo)
+            </div>
+        </header>
+
+        <!-- Formulario para Agregar Contenido -->
+        <div class="bg-gray-800 p-6 rounded-xl shadow-2xl mb-10 border border-gray-700">
+            <h2 class="text-2xl font-semibold mb-4 text-white flex items-center">
+                <i data-lucide="list-plus" class="w-6 h-6 mr-3 text-[#58a6ff]"></i>
+                TSM PRODUCCIONES
+            </h2>
+            <form id="add-content-form" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                
+                <!-- Fila 1: Título, Tipo, Año -->
+                <input type="text" id="title-input" placeholder="TÍTULO (Ej: EL REY LEÓN)" required
+                       class="uppercase-input col-span-1 sm:col-span-2 p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white">
+                
+                <select id="type-select" required
+                        class="p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white">
+                    <option value="" disabled selected>TIPO</option>
+                    <option value="Película">PELÍCULA 🎬</option>
+                    <option value="Serie">SERIE 📺</option>
+                    <option value="Documental">DOCUMENTAL 🎥</option>
+                    <option value="Reality Show">REALITY SHOW 🌟</option>
+                    <option value="Telenovela">TELENOVELA💔</option>
+                </select>
+
+                <input type="number" id="year-input" placeholder="AÑO (Ej: 1994)" min="1888" max="2100"
+                       class="p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white">
+                
+                <!-- Fila 2: Género, Subgénero, País -->
+                <input type="text" id="genre-input" placeholder="GÉNERO (Ej: ANIMACIÓN)" 
+                       class="uppercase-input col-span-1 sm:col-span-2 p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white">
+
+                <input type="text" id="subgenre-input" placeholder="SUBGÉNERO (Ej: AVENTURA/MUSICAL)" 
+                       class="uppercase-input col-span-1 sm:col-span-1 p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white">
+                
+                <input type="text" id="country-input" placeholder="PAÍS DE ORIGEN (Ej: USA)" 
+                       class="uppercase-input col-span-1 sm:col-span-1 p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white">
+
+                <!-- Fila 3: Costo y Recaudación -->
+                <input type="number" id="cost-input" placeholder="COSTO PRODUCCIÓN (USD)" min="0" step="1"
+                       class="p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white col-span-full sm:col-span-2">
+                
+                <input type="number" id="revenue-input" placeholder="DINERO RECAUDADO (USD)" min="0" step="1"
+                       class="p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white col-span-full sm:col-span-2">
+
+                <!-- Fila 4: Idiomas (Checkboxes - 20 idiomas) -->
+                <div class="col-span-full p-3 bg-gray-900 border border-gray-700 rounded-lg">
+                    <label class="block text-sm font-medium text-gray-400 mb-2">IDIOMAS DISPONIBLES (20 Opciones de 3 Letras)</label>
+                    <!-- Grid de 5 columnas en desktop, 4 en tablet, 3 en mobile -->
+                    <div id="languages-checkbox-group" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-1 text-xs">
+                        
+                        <!-- Columna 1 -->
+                        <label><input type="checkbox" name="language" value="ESP" class="mr-1 accent-[#ff9658]"> ESP (Español)</label>
+                        <label><input type="checkbox" name="language" value="ENG" class="mr-1 accent-[#ff9658]"> ENG (Inglés)</label>
+                        <label><input type="checkbox" name="language" value="ZHO" class="mr-1 accent-[#ff9658]"> ZHO (Mandarín)</label>
+                        <label><input type="checkbox" name="language" value="HIN" class="mr-1 accent-[#ff9658]"> HIN (Hindi)</label>
+                        <label><input type="checkbox" name="language" value="ARA" class="mr-1 accent-[#ff9658]"> ARA (Árabe)</label>
+                        
+                        <!-- Columna 2 -->
+                        <label><input type="checkbox" name="language" value="POR" class="mr-1 accent-[#ff9658]"> POR (Portugués)</label>
+                        <label><input type="checkbox" name="language" value="RUS" class="mr-1 accent-[#ff9658]"> RUS (Ruso)</label>
+                        <label><input type="checkbox" name="language" value="JPN" class="mr-1 accent-[#ff9658]"> JPN (Japonés)</label>
+                        <label><input type="checkbox" name="language" value="FRA" class="mr-1 accent-[#ff9658]"> FRA (Francés)</label>
+                        <label><input type="checkbox" name="language" value="DEU" class="mr-1 accent-[#ff9658]"> DEU (Alemán)</label>
+                        
+                        <!-- Columna 3 -->
+                        <label><input type="checkbox" name="language" value="KOR" class="mr-1 accent-[#ff9658]"> KOR (Coreano)</label>
+                        <label><input type="checkbox" name="language" value="ITA" class="mr-1 accent-[#ff9658]"> ITA (Italiano)</label>
+                        <label><input type="checkbox" name="language" value="BEN" class="mr-1 accent-[#ff9658]"> BEN (Bengalí)</label>
+                        <label><input type="checkbox" name="language" value="IND" class="mr-1 accent-[#ff9658]"> IND (Indonesio)</label>
+                        <label><input type="checkbox" name="language" value="TUR" class="mr-1 accent-[#ff9658]"> TUR (Turco)</label>
+                        
+                        <!-- Columna 4 -->
+                        <label><input type="checkbox" name="language" value="VIE" class="mr-1 accent-[#ff9658]"> VIE (Vietnamita)</label>
+                        <label><input type="checkbox" name="language" value="POL" class="mr-1 accent-[#ff9658]"> POL (Polaco)</label>
+                        <label><input type="checkbox" name="language" value="DUT" class="mr-1 accent-[#ff9658]"> DUT (Holandés)</label>
+                        <label><input type="checkbox" name="language" value="SWE" class="mr-1 accent-[#ff9658]"> SWE (Sueco)</label>
+                        <label><input type="checkbox" name="language" value="THA" class="mr-1 accent-[#ff9658]"> THA (Tailandés)</label>
+
+                    </div>
+                </div>
+
+                <!-- Fila 5: Sinopsis -->
+                <textarea id="synopsis-input" placeholder="SINOPSIS (Ej: UN JOVEN PRÍNCIPE LEÓN...)" 
+                          rows="3"
+                          class="uppercase-input col-span-full p-3 rounded-lg bg-gray-900 border border-gray-700 focus:ring-[#58a6ff] focus:border-[#58a6ff] text-white"></textarea>
+
+                <!-- Botón de Formulario (Texto Actualizado) -->
+                <button type="submit" class="col-span-full primary-btn rounded-lg p-3">
+                    PRODUCIR Y GENERAR IMAGEN
+                </button>
+            </form>
+        </div>
+
+        <!-- Lista de Contenido (Ahora con Secciones Colapsables) -->
+        <div class="space-y-6">
+            <h2 class="text-2xl font-semibold text-white flex items-center mb-4">
+                <i data-lucide="monitor-play" class="w-6 h-6 mr-3 text-[#ff9658]"></i>
+                CATÁLOGO TSM+
+            </h2>
+            <div id="content-sections" class="space-y-4">
+                <p id="loading-message" class="text-center col-span-full text-gray-400">Cargando lista...</p>
+            </div>
+            <p id="empty-message" class="text-center text-gray-400 hidden">
+                ¡Tu lista está vacía! Añade algo para empezar a gestionar.
+            </p>
+        </div>
+
+        <!-- Modal para ELIMINAR -->
+        <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden items-center justify-center">
+            <div class="bg-gray-800 p-6 rounded-xl shadow-3xl max-w-sm w-full border border-red-500">
+                <h3 class="text-xl font-bold text-red-400 mb-4">CONFIRMAR ELIMINACIÓN</h3>
+                <p class="text-gray-300 mb-6">¿Estás seguro de que deseas eliminar este elemento de tu lista?</p>
+                <div class="flex justify-end space-x-3">
+                    <button id="cancel-delete-btn" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600">CANCELAR</button>
+                    <button id="confirm-delete-btn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500 font-semibold">ELIMINAR</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Modal de DETALLES -->
+        <div id="details-modal" class="fixed inset-0 bg-black bg-opacity-90 z-40 hidden items-center justify-center overflow-y-auto">
+            <div class="details-modal-content bg-gray-800 rounded-xl shadow-3xl w-full m-4 overflow-hidden relative">
+                
+                <!-- Botón de Cerrar Modal -->
+                <button id="close-details-btn" class="absolute top-4 right-4 p-2 rounded-full bg-gray-700 hover:bg-gray-600 text-white z-10">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+
+                <!-- Contenido de Detalles: Una sola columna y scrollable -->
+                <div id="modal-content-details" class="p-6 md:p-8 space-y-5">
+                    
+                    <!-- TÍTULO PRINCIPAL (Negrita y legible) -->
+                    <h2 id="modal-title" class="text-3xl font-extrabold text-white leading-tight border-b border-gray-700 pb-2"></h2>
+                    
+                    <!-- TIPO, AÑO, STATUS (Subtítulo legible) -->
+                    <p id="modal-subtitle" class="text-lg text-[#58a6ff] font-semibold">
+                        <!-- Contenido inyectado por JS -->
+                    </p>
+
+                    <!-- Metadatos Básicos (2 columnas) -->
+                    <div class="grid grid-cols-2 gap-4 text-base">
+                        <div class="p-2 rounded-lg bg-gray-700/50"><span class="font-bold text-gray-300">GÉNERO:</span> <span id="modal-genre"></span></div>
+                        <div class="p-2 rounded-lg bg-gray-700/50"><span class="font-bold text-gray-300">SUBGÉNERO:</span> <span id="modal-subgenre"></span></div>
+                        <div class="p-2 rounded-lg bg-gray-700/50"><span class="font-bold text-gray-300">AÑO:</span> <span id="modal-year"></span></div>
+                        <div class="p-2 rounded-lg bg-gray-700/50"><span class="font-bold text-gray-300">PAÍS ORIGEN:</span> <span id="modal-country"></span></div>
+                    </div>
+                    
+                    <!-- Datos Financieros (2 columnas) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-base pt-3 border-t border-gray-700">
+                        <div class="bg-gray-700 p-3 rounded-lg"><span class="font-bold text-red-400">COSTO PRODUCCIÓN:</span> <span id="modal-cost"></span></div>
+                        <div class="bg-gray-700 p-3 rounded-lg"><span class="font-bold text-green-400">DINERO RECAUDADO:</span> <span id="modal-revenue"></span></div>
+                    </div>
+
+                    <!-- Idiomas -->
+                    <div class="bg-gray-700 p-3 rounded-lg">
+                        <span class="font-bold text-[#58a6ff]">IDIOMAS DISPONIBLES:</span> 
+                        <span id="modal-languages" class="text-gray-300 ml-2 font-mono text-base font-semibold"></span>
+                    </div>
+
+                    <!-- Sinopsis Larga -->
+                    <div class="pt-4 border-t border-gray-700">
+                        <h3 class="text-xl font-bold text-white mb-2 flex items-center">
+                            <i data-lucide="message-square" class="w-5 h-5 mr-2 text-[#58a6ff]"></i> SINOPSIS
+                        </h3>
+                        <p id="modal-synopsis" class="text-gray-300 text-base leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts de la Aplicación (Autónoma) -->
+    <script type="module">
+        // El API Key para la generación de imagen es manejada automáticamente por la plataforma
+        // NOTA: La generación de imagen usa la IA de Google y es asíncrona.
+        const apiKey = ""; 
+        const IMAGEN_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=\${apiKey}`;
+        const LOCAL_STORAGE_KEY = 'tsm_content_manager_data';
+
+        // Constantes para los estados de imagen
+        const IMAGE_STATUS_LOADING = 'LOADING'; 
+        const IMAGE_STATUS_SUCCESS = 'SUCCESS'; 
+        const IMAGE_STATUS_FAILED = 'FAILED'; 
+
+        // Constantes para los estados de contenido
+        const STATUS_NEW = 'NUEVO'; 
+        const STATUS_TSM_PLUS = 'TSM+ ORIGINAL'; 
+
+        // Referencias del DOM
+        const contentSectionsContainer = document.getElementById('content-sections');
+        const form = document.getElementById('add-content-form');
+        const titleInput = document.getElementById('title-input');
+        const typeSelect = document.getElementById('type-select');
+        const yearInput = document.getElementById('year-input'); 
+        const genreInput = document.getElementById('genre-input');
+        const subgenreInput = document.getElementById('subgenre-input');
+        const countryInput = document.getElementById('country-input'); 
+        const costInput = document.getElementById('cost-input'); 
+        const revenueInput = document.getElementById('revenue-input'); 
+        const synopsisInput = document.getElementById('synopsis-input'); 
+        const languagesCheckboxes = document.querySelectorAll('input[name="language"]'); 
+        
+        const loadingMessage = document.getElementById('loading-message');
+        const emptyMessage = document.getElementById('empty-message');
+        const storageStatusDisplay = document.getElementById('storage-status');
+        
+        // Modales
+        const deleteModal = document.getElementById('delete-modal');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+        const detailsModal = document.getElementById('details-modal'); 
+        const closeDetailsBtn = document.getElementById('close-details-btn'); 
+
+        let docToDelete = null;
+        let contentData = []; // Array principal de datos
+        let contentDataCache = {}; // Caché local para acceso rápido por ID
+        
+        // ----------------------------------------------------
+        // Helpers
+        // ----------------------------------------------------
+        
+        /** Verifica si el navegador soporta localStorage */
+        function checkLocalStorageSupport() {
+            try {
+                const test = '__storage_test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        /** Genera un ID único para el almacenamiento local */
+        function generateUniqueId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+        }
+
+        function toUpperCase(str) {
+            return str ? String(str).toUpperCase() : '';
+        }
+        
+        /** Formatea un número como moneda USD. */
+        function formatCurrency(amount) {
+            const num = Number(amount);
+            if (isNaN(num)) return '-';
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0
+            }).format(num);
+        }
+        
+        // ----------------------------------------------------
+        // 1. Persistencia (LocalStorage)
+        // ----------------------------------------------------
+
+        /** Carga los datos desde localStorage */
+        function loadContent() {
+            // Chequeo de soporte de localStorage
+            if (!checkLocalStorageSupport()) {
+                console.error("LocalStorage no soportado o no disponible.");
+                storageStatusDisplay.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 inline-block align-text-bottom text-red-400"></i> ERROR: Tu navegador no permite guardar datos localmente.`;
+                storageStatusDisplay.classList.remove('text-gray-500', 'bg-gray-900', 'text-green-400');
+                storageStatusDisplay.classList.add('text-red-400', 'bg-red-900/50', 'border', 'border-red-400');
+                return;
+            }
+
+            try {
+                const storedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+                contentData = storedData ? JSON.parse(storedData) : [];
+                renderContentList(contentData);
+            } catch (error) {
+                console.error("Error al cargar datos de localStorage:", error);
+                contentData = []; // Resetear si hay un error
+                contentSectionsContainer.innerHTML = '<p class="text-center text-red-500 font-semibold p-4 bg-gray-900 rounded-lg">ERROR AL CARGAR DATOS. Intenta limpiar la caché del navegador.</p>';
+                loadingMessage.classList.add('hidden');
+            }
+        }
+
+        /** Guarda los datos en localStorage */
+        function saveContent() {
+            if (!checkLocalStorageSupport()) return;
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(contentData));
+            } catch (error) {
+                console.error("Error al guardar datos en localStorage:", error);
+            }
+            // Después de guardar, refrescar la lista
+            renderContentList(contentData);
+        }
+        
+        // ----------------------------------------------------
+        // 2. Generación de Imagen (API de IA)
+        // ----------------------------------------------------
+
+        /**
+         * Genera una imagen de logo/póster usando la API de Google (Imagen 4.0).
+         */
+        async function generateImage(title, synopsis) {
+            
+            const basePrompt = `Vector icon, high contrast, flat design logo, 1:1 aspect ratio, modern streaming platform TSM+ style, using neon blue (#58a6ff) and orange (#ff9658) colors, representing the main theme of:`;
+            const fullPrompt = synopsis.trim()
+                ? `\${basePrompt} Title: '\${title}', Synopsis: "\${synopsis}"`
+                : `\${basePrompt} '\${title}'`;
+            
+            const payload = { 
+                instances: { prompt: fullPrompt }, 
+                parameters: { "sampleCount": 1, "aspectRatio": "1:1" } 
+            };
+            
+            let attempts = 0;
+            const maxAttempts = 3;
+            const initialDelay = 1000; // 1 second
+
+            while (attempts < maxAttempts) {
+                try {
+                    const response = await fetch(IMAGEN_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429) { // Too Many Requests
+                        throw new Error("Rate Limit Exceeded. Retrying...");
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`API response error: \${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    return result.predictions?.[0]?.bytesBase64Encoded || null;
+
+                } catch (error) {
+                    attempts++;
+                    console.warn(`Generación de imagen fallida (Intento \${attempts} de \${maxAttempts}). Error: \${error.message}`);
+                    if (attempts < maxAttempts) {
+                        const delay = initialDelay * Math.pow(2, attempts - 1);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        console.error("Fallo definitivo en la generación de la imagen después de varios reintentos.");
+                        return null; // Fallo total
+                    }
+                }
+            }
+            return null;
+        }
+
+
+        // ----------------------------------------------------
+        // 3. Funciones de Datos (CRUD Local)
+        // ----------------------------------------------------
+        
+        /**
+         * Agrega contenido y dispara la generación de imagen.
+         */
+        async function addContent(title, type, year, genre, subgenre, synopsis, country, cost, revenue, languages) {
+            
+            if (!checkLocalStorageSupport()) return; 
+            
+            // Convertir texto a mayúsculas y formatear
+            const uppercaseTitle = toUpperCase(title);
+            const uppercaseGenre = toUpperCase(genre);
+            const uppercaseSubgenre = toUpperCase(subgenre);
+            const uppercaseSynopsis = toUpperCase(synopsis);
+            const uppercaseCountry = toUpperCase(country);
+
+            // 1. Crear el documento inicial con el placeholder de carga
+            const newItem = {
+                id: generateUniqueId(),
+                title: uppercaseTitle,
+                type: type,
+                year: year ? parseInt(year) : null,
+                genre: uppercaseGenre,
+                subgenre: uppercaseSubgenre,
+                synopsis: uppercaseSynopsis, 
+                country: uppercaseCountry, 
+                cost: cost ? parseFloat(cost) : 0, 
+                revenue: revenue ? parseFloat(revenue) : 0, 
+                languages: languages, 
+                posterStatus: IMAGE_STATUS_LOADING, // Empezar siempre cargando
+                posterBase64Data: null, 
+                status: STATUS_NEW, 
+                createdAt: { seconds: Date.now() / 1000 }
+            };
+            
+            contentData.unshift(newItem); // Añadir al inicio para que se vea primero
+            saveContent(); 
+            console.log("Contenido añadido localmente. Intentando generar imagen...");
+
+            // 2. Generar la imagen de forma asíncrona y actualizar el ítem
+            const base64Data = await generateImage(uppercaseTitle, uppercaseSynopsis); 
+            
+            const itemIndex = contentData.findIndex(item => item.id === newItem.id);
+            if (itemIndex > -1) {
+                contentData[itemIndex].posterStatus = base64Data ? IMAGE_STATUS_SUCCESS : IMAGE_STATUS_FAILED;
+                contentData[itemIndex].posterBase64Data = base64Data || null;
+                saveContent(); 
+            }
+        }
+
+        /** Alterna el estado de un elemento (NUEVO <-> TSM+ ORIGINAL). */
+        function toggleStatus(docId) {
+            const itemIndex = contentData.findIndex(item => item.id === docId);
+            if (itemIndex > -1) {
+                const currentStatus = contentData[itemIndex].status;
+                const newStatus = currentStatus === STATUS_NEW ? STATUS_TSM_PLUS : STATUS_NEW;
+                contentData[itemIndex].status = newStatus;
+                saveContent();
+            }
+        }
+
+        /** Elimina un elemento de la lista. */
+        function deleteContent(docId) {
+            if (!checkLocalStorageSupport()) return;
+            const initialLength = contentData.length;
+            contentData = contentData.filter(item => item.id !== docId);
+
+            if (contentData.length < initialLength) {
+                saveContent();
+                deleteModal.classList.add('hidden');
+                deleteModal.classList.remove('flex');
+                docToDelete = null;
+            } else {
+                 console.error("Error: Documento no encontrado para eliminar.");
+            }
+        }
+
+        // ----------------------------------------------------
+        // 4. Funciones de Interfaz de Usuario (UI)
+        // ----------------------------------------------------
+        
+        /** Obtiene el nombre del ícono de Lucide basado en el tipo de contenido. */
+        function getIconName(type) {
+            switch (type) {
+                case 'Película': return 'film';
+                case 'Documental': return 'book-open';
+                case 'Reality Show':
+                case 'Telenovela':
+                case 'Serie':
+                default: return 'tv';
+            }
+        }
+
+        /** Renderiza una única tarjeta de contenido. */
+        function createContentCard(item) {
+            const isTSMPlus = item.status === STATUS_TSM_PLUS;
+            const isImageLoading = item.posterStatus === IMAGE_STATUS_LOADING;
+            const isErrorPlaceholder = item.posterStatus === IMAGE_STATUS_FAILED; 
+            
+            const statusText = isTSMPlus ? STATUS_TSM_PLUS : STATUS_NEW; 
+            const iconName = getIconName(item.type);
+
+            const buttonIcon = isTSMPlus ? 'rotate-ccw' : 'star'; 
+
+            let posterContent;
+            
+            if (isImageLoading) {
+                posterContent = `
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center text-gray-300 p-4 bg-gray-900/95">
+                        <svg class="animate-spin h-8 w-8 text-[#58a6ff] mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span class="text-xs">GENERANDO LOGO...</span>
+                    </div>
+                `;
+            } else if (isErrorPlaceholder || !item.posterBase64Data) {
+                 // Placeholder de error o si no hay datos base64 (ej: fallo de API)
+                 posterContent = `
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center bg-gray-900/90 text-white p-4">
+                        <i data-lucide="image-off" class="w-8 h-8 text-red-500 mb-2"></i>
+                        <span class="text-xs font-semibold text-gray-400">LOGO NO DISPONIBLE.</span>
+                    </div>
+                 `;
+            }
+            else {
+                const imageSrc = `data:image/png;base64,\${item.posterBase64Data}`;
+                posterContent = `
+                    <img src="\${imageSrc}" 
+                         alt="Logo de \${item.title}" 
+                         class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                `;
+            }
+
+            // Usamos data-action para delegación de eventos. data-doc-id almacena el ID
+            return `
+                <div class="content-card-base group relative bg-gray-800 rounded-xl shadow-xl 
+                            hover:shadow-2xl transition-all duration-300 transform hover:scale-[1.02]">
+                    
+                    <!-- 1. Contenedor de la Imagen (Clickable para Modal) -->
+                    <div class="card-details-trigger relative w-full pb-[100%] bg-gray-700 rounded-t-xl overflow-hidden cursor-pointer content-card-image-focus"
+                        data-doc-id="\${item.id}"
+                        data-action="details"> 
+                        
+                        \${posterContent}
+
+                        <!-- Status Badge (Overlay) -->
+                        <span class="absolute top-3 right-3 text-xs font-bold px-2 py-0.5 rounded z-10 
+                            \${isTSMPlus ? 'bg-[#ff9658] text-gray-900' : 'bg-[#58a6ff] text-gray-900'}">
+                            \${statusText}
+                        </span>
+                    </div>
+
+                    <!-- 2. Detalles y Botones (Debajo de la Imagen) -->
+                    <div class="p-3">
+                        <!-- Título y Tipo -->
+                        <h3 class="text-base font-bold text-white leading-tight line-clamp-2 mb-1">\${item.title}</h3>
+                        
+                        <div class="flex items-center text-xs text-gray-400 mb-3">
+                            <i data-lucide="\${iconName}" class="w-3 h-3 text-[#ff9658] mr-1"></i>
+                            <span>\${item.type}\${item.year ? \` (\${item.year})\` : ''}</span>
+                        </div>
+                        
+                        <!-- Acciones -->
+                        <div class="flex space-x-2">
+                            <!-- Botón de Status - Data-action="toggle" añadido -->
+                            <button data-doc-id="\${item.id}" data-action="toggle"
+                                    class="toggle-btn w-1/2 flex items-center justify-center p-2 rounded-lg 
+                                            \${isTSMPlus ? 'bg-[#58a6ff] hover:bg-[#79c0ff]' : 'bg-gray-600 hover:bg-gray-500'} text-white font-medium text-xs transition-colors" 
+                                    title="\${isTSMPlus ? 'MARCAR COMO NUEVO' : 'MARCAR ORIGINAL'}">
+                                <i data-lucide="\${buttonIcon}" class="w-4 h-4 mr-1"></i>
+                                <span>STATUS</span>
+                            </button>
+                            
+                            <!-- Botón de Borrar - Data-action="delete" añadido -->
+                            <button data-doc-id="\${item.id}" data-action="delete"
+                                    class="delete-btn w-1/2 flex items-center justify-center p-2 rounded-lg bg-red-600 text-white hover:bg-red-500 font-medium text-xs transition-colors" 
+                                    title="ELIMINAR">
+                                <i data-lucide="trash-2" class="w-4 h-4 mr-1"></i>
+                                <span>BORRAR</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /** Muestra el modal de detalles con toda la información del elemento. */
+        function openDetailsModal(item) {
+            // Referencias DOM del modal
+            document.getElementById('modal-title').textContent = item.title || 'SIN TÍTULO';
+            
+            // Subtítulo con Tipo, Año y Status
+            const statusBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-bold \${item.status === STATUS_TSM_PLUS ? 'bg-[#ff9658] text-gray-900' : 'bg-[#58a6ff] text-gray-900'}">\${item.status}</span>`;
+            document.getElementById('modal-subtitle').innerHTML = `
+                <span class="text-white">\${item.type || 'N/A'}</span>
+                \${item.year ? \` (\${item.year})\` : ''} | 
+                \${statusBadge}
+            `;
+            
+            // Detalles de Datos
+            document.getElementById('modal-genre').textContent = item.genre || 'N/A';
+            document.getElementById('modal-subgenre').textContent = item.subgenre || 'N/A';
+            document.getElementById('modal-year').textContent = item.year || 'N/A';
+            document.getElementById('modal-country').textContent = item.country || 'N/A';
+            
+            // Datos Financieros
+            document.getElementById('modal-cost').textContent = formatCurrency(item.cost);
+            document.getElementById('modal-revenue').textContent = formatCurrency(item.revenue);
+
+            // Idiomas
+            const languagesDisplay = (item.languages && item.languages.length > 0) 
+                ? item.languages.join(' | ') 
+                : 'N/A';
+            document.getElementById('modal-languages').textContent = languagesDisplay;
+
+            // Sinopsis
+            document.getElementById('modal-synopsis').textContent = item.synopsis || 'Sinopsis no proporcionada.';
+
+            lucide.createIcons(); // Renderizar iconos dentro del modal
+
+            // Mostrar el modal
+            detailsModal.classList.remove('hidden');
+            detailsModal.classList.add('flex');
+        }
+
+        /** Renderiza la lista de contenido en secciones colapsables. */
+        function renderContentList(contentArray) {
+            contentSectionsContainer.innerHTML = '';
+            contentDataCache = {}; 
+
+            if (contentArray.length === 0) {
+                emptyMessage.classList.remove('hidden');
+                loadingMessage.classList.add('hidden');
+                return;
+            }
+            
+            emptyMessage.classList.add('hidden');
+            loadingMessage.classList.add('hidden');
+            
+            // 1. Llenar caché
+            contentArray.forEach(item => {
+                contentDataCache[item.id] = item;
+            });
+
+            // 2. Agrupar el contenido por tipo
+            const contentByType = contentArray.reduce((acc, item) => {
+                const type = item.type || 'OTRO'; 
+                if (!acc[type]) {
+                    acc[type] = [];
+                }
+                acc[type].push(item);
+                return acc;
+            }, {});
+
+            // 3. Definir un orden de visualización para los tipos
+            const order = ['Película', 'Serie', 'Documental', 'Reality Show', 'Telenovela', 'OTRO'];
+            const sortedTypes = Object.keys(contentByType).sort((a, b) => {
+                const indexA = order.indexOf(a);
+                const indexB = order.indexOf(b);
+                return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB);
+            });
+
+            // 4. Iterar sobre los tipos ordenados y renderizar las secciones colapsables
+            sortedTypes.forEach(type => {
+                const items = contentByType[type];
+
+                // Ordenar los elementos: Nuevo primero, luego TSM+ (más reciente primero)
+                items.sort((a, b) => {
+                    if (a.status === STATUS_NEW && b.status === STATUS_TSM_PLUS) return -1;
+                    if (a.status === STATUS_TSM_PLUS && b.status === STATUS_NEW) return 1;
+                    // Ordenar por tiempo de creación (segundos)
+                    return (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
+                });
+
+                const sectionId = `section-\${type.replace(/\s/g, '-')}`; 
+                const headerIcon = items.length > 0 ? getIconName(items[0].type) : 'monitor-play';
+
+                let sectionHtml = `
+                    <div class="content-section mb-6">
+                        <!-- HEADER: Clickable para alternar contenido -->
+                        <div id="\${sectionId}-header" class="section-header cursor-pointer p-4 rounded-xl bg-gray-700 hover:bg-gray-600 transition-colors flex justify-between items-center" data-target="\${sectionId}" data-collapsed="true">
+                            <h3 class="text-xl font-bold text-white m-0 flex items-center">
+                                <i data-lucide="\${headerIcon}" class="w-6 h-6 mr-3 text-[#ff9658]"></i>
+                                \${toUpperCase(type)} (\${items.length})
+                            </h3>
+                            <i data-lucide="chevron-down" class="w-6 h-6 text-[#58a6ff] toggle-icon transition-transform duration-300"></i>
+                        </div>
+                        
+                        <!-- CONTENT: Inicialmente oculto con style="display: none;" -->
+                        <div id="\${sectionId}-content" class="content-grid mt-4 p-4 border border-gray-700 rounded-xl" style="display: none;">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                                \${items.map(item => createContentCard(item)).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                contentSectionsContainer.insertAdjacentHTML('beforeend', sectionHtml);
+            });
+
+            lucide.createIcons();
+            setupSectionListeners();
+        }
+
+        /** Configura los listeners de los encabezados de sección. */
+        function setupSectionListeners() {
+            document.querySelectorAll('.section-header').forEach(header => {
+                header.onclick = () => {
+                    const sectionId = header.dataset.target;
+                    const contentElement = document.getElementById(`\${sectionId}-content`);
+                    const icon = header.querySelector('.toggle-icon');
+                    
+                    if (contentElement.style.display === 'none' || contentElement.style.display === '') {
+                        contentElement.style.display = 'block';
+                        icon.setAttribute('data-lucide', 'chevron-up');
+                    } else {
+                        contentElement.style.display = 'none';
+                        icon.setAttribute('data-lucide', 'chevron-down');
+                    }
+                    lucide.createIcons(); 
+                };
+            });
+        }
+        
+        // ----------------------------------------------------
+        // 5. Inicialización y Event Delegation (CORE)
+        // ----------------------------------------------------
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Configurar campos de texto a mayúsculas
+            document.querySelectorAll('.uppercase-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    e.target.value = toUpperCase(e.target.value);
+                });
+            });
+
+            // 2. Cargar iconos iniciales
+            lucide.createIcons();
+            
+            // 3. Cargar datos (Esto dispara renderContentList)
+            loadContent(); 
+
+            // 4. Delegación de eventos para el Catálogo (Maneja clics en tarjetas y botones)
+            contentSectionsContainer.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-action]');
+                
+                // Si el clic fue en la imagen de la tarjeta, abre los detalles.
+                if (e.target.closest('.card-details-trigger')) {
+                    const docId = e.target.closest('.card-details-trigger').dataset.docId;
+                    if (docId && contentDataCache[docId]) {
+                        openDetailsModal(contentDataCache[docId]);
+                    }
+                    e.stopPropagation();
+                    return;
+                }
+
+                if (target) {
+                    const docId = target.dataset.docId;
+                    const action = target.dataset.action;
+
+                    if (!docId || !action) return;
+
+                    switch (action) {
+                        case 'toggle':
+                            e.stopPropagation();
+                            toggleStatus(docId);
+                            break;
+                        case 'delete':
+                            e.stopPropagation();
+                            docToDelete = docId;
+                            deleteModal.classList.remove('hidden');
+                            deleteModal.classList.add('flex');
+                            break;
+                    }
+                }
+            });
+
+
+            // 5. Listeners de Modales y Formulario
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const title = titleInput.value;
+                const type = typeSelect.value;
+                const year = yearInput.value;
+                const genre = genreInput.value;
+                const subgenre = subgenreInput.value;
+                const synopsis = synopsisInput.value; 
+                const country = countryInput.value; 
+                const cost = costInput.value; 
+                const revenue = revenueInput.value; 
+                
+                const selectedLanguages = Array.from(languagesCheckboxes)
+                    .filter(cb => cb.checked)
+                    .map(cb => cb.value);
+
+                if (title && type) {
+                    addContent(title, type, year, genre, subgenre, synopsis, country, cost, revenue, selectedLanguages); 
+                    form.reset();
+                    typeSelect.value = '';
+                }
+            };
+
+            confirmDeleteBtn.onclick = () => {
+                if (docToDelete) {
+                    deleteContent(docToDelete);
+                }
+            };
+
+            cancelDeleteBtn.onclick = () => {
+                deleteModal.classList.add('hidden');
+                deleteModal.classList.remove('flex');
+                docToDelete = null;
+            };
+            
+            closeDetailsBtn.onclick = () => {
+                detailsModal.classList.add('hidden');
+                detailsModal.classList.remove('flex');
+            };
+            
+            // Cerrar modal al hacer clic fuera del contenido
+            detailsModal.onclick = (e) => {
+                if (e.target === detailsModal) {
+                    detailsModal.classList.add('hidden');
+                    detailsModal.classList.remove('flex');
+                }
+            };
+        });
+    </script>
+</body>
+</html>
+
